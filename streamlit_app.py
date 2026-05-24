@@ -19,6 +19,54 @@ st.set_page_config(
 # ── Inject API key before importing agents (they init the client at import) ───
 os.environ["ANTHROPIC_API_KEY"] = st.secrets["ANTHROPIC_API_KEY"]
 
+# ── Global font & typography ──────────────────────────────────────────────────
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+h1 { font-size: 2rem !important; font-weight: 700 !important; letter-spacing: -0.03em !important; }
+h2 { font-size: 1.35rem !important; font-weight: 600 !important; letter-spacing: -0.02em !important; }
+h3 { font-size: 1.1rem !important; font-weight: 600 !important; }
+
+/* Metric cards — smaller so long names don't truncate */
+[data-testid="stMetricLabel"] {
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.07em !important;
+    text-transform: uppercase !important;
+    color: #6b7280 !important;
+}
+[data-testid="stMetricValue"] {
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+/* Tab labels */
+[data-testid="stTab"] p { font-weight: 500 !important; }
+
+/* Sidebar title */
+[data-testid="stSidebar"] h1 { font-size: 1.3rem !important; }
+
+/* Tighten caption / small text */
+[data-testid="stCaptionContainer"] p {
+    font-size: 0.78rem !important;
+    line-height: 1.5 !important;
+    color: #6b7280 !important;
+}
+
+/* Border cards — slightly more padding */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    padding: 4px 4px !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 from graph.medical_graph import run_medical_analysis  # type: ignore[import]  # noqa: E402
 
 
@@ -56,16 +104,30 @@ def _render_critical_gaps(gaps: list) -> None:
 
         with st.container(border=True):
             c1, c2, c3, c4 = st.columns([3, 2, 2, 2])
-            c1.markdown(f"**{icon} {gap.get('full_name', gap.get('parameter', ''))}**  \n"
-                        f"<small style='color:grey'>{gap.get('organ_system','')}</small>",
-                        unsafe_allow_html=True)
-            c2.markdown(f"**Value:** {gap.get('value', '')} {gap.get('unit', '')}")
-            c3.markdown(f"**Normal:** {gap.get('normal_range', '—')}")
+            c1.markdown(
+                f"<span style='font-size:0.95rem;font-weight:600'>{icon} {gap.get('full_name', gap.get('parameter', ''))}</span><br>"
+                f"<span style='font-size:0.75rem;color:#6b7280'>{gap.get('organ_system','')}</span>",
+                unsafe_allow_html=True,
+            )
+            # value already contains the unit per LLM output format — don't append unit again
+            c2.markdown(
+                f"<span style='font-size:0.78rem;color:#6b7280'>VALUE</span><br>"
+                f"<span style='font-size:0.92rem;font-weight:500'>{gap.get('value', '')}</span>",
+                unsafe_allow_html=True,
+            )
+            c3.markdown(
+                f"<span style='font-size:0.78rem;color:#6b7280'>NORMAL</span><br>"
+                f"<span style='font-size:0.92rem;font-weight:500'>{gap.get('normal_range', '—')}</span>",
+                unsafe_allow_html=True,
+            )
             pct = gap.get("percentage_deviation")
             pct_str = f"{pct:.1f}%" if pct is not None else "—"
-            c4.markdown(f"**{arrow} Deviation:** {pct_str}  \n"
-                        f"<span style='font-size:0.8em;color:grey'>{severity.upper()}</span>",
-                        unsafe_allow_html=True)
+            c4.markdown(
+                f"<span style='font-size:0.78rem;color:#6b7280'>{arrow} DEVIATION</span><br>"
+                f"<span style='font-size:0.92rem;font-weight:500'>{pct_str}</span><br>"
+                f"<span style='font-size:0.72rem;color:#9ca3af'>{severity.upper()}</span>",
+                unsafe_allow_html=True,
+            )
             st.caption(gap.get("description", ""))
 
 
